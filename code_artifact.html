@@ -1,0 +1,705 @@
+[code_artifact (1).html](https://github.com/user-attachments/files/36630442/code_artifact.1.html)
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>綠洲美髮沙龍 | Oasis Hair Salon</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background: linear-gradient(135deg, #fff1f2 0%, #f0f9ff 50%, #ecfdf5 100%);
+            min-height: 100vh;
+            color: #1e293b;
+            user-select: none;
+        }
+
+        .salon-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(244, 114, 182, 0.25);
+            box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.1);
+        }
+
+        .tool-btn {
+            transition: all 0.2s ease;
+        }
+        .tool-btn:hover {
+            transform: translateY(-2px);
+        }
+        .tool-btn.active {
+            ring: 3px;
+            background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 6px 16px rgba(236, 72, 153, 0.35);
+        }
+
+        .primary-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+            transition: all 0.2s ease;
+        }
+        .primary-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-1px);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        .sparkle {
+            animation: sparkle 0.6s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex flex-col antialiased p-3 sm:p-5">
+
+    <!-- 頂部導覽與計時列 -->
+    <header class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+            <a href="./index.html" class="px-3 py-1.5 rounded-xl bg-white/80 border border-slate-200 text-xs font-bold text-slate-600 hover:bg-white hover:text-emerald-600 transition flex items-center gap-1 shadow-sm">
+                ← 回綠洲
+            </a>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-wide flex items-center gap-2">
+                <span>✂️</span> 綠洲美髮沙龍
+            </h1>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="salon-card rounded-xl px-3.5 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <span class="text-slate-500">總時間</span>
+                <span id="totalTimer" class="text-rose-600 font-mono text-base sm:text-lg">03:00</span>
+            </div>
+            <div class="salon-card rounded-xl px-3.5 py-1.5 flex items-center gap-2 text-xs sm:text-sm font-bold">
+                <span class="text-slate-500">總分</span>
+                <span id="totalScore" class="text-emerald-600 font-mono text-base sm:text-lg">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主遊戲區 -->
+    <main class="max-w-5xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+        <!-- 左側：顧客需求卡 -->
+        <aside class="lg:col-span-4 salon-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold tracking-wider uppercase text-pink-500 bg-pink-50 border border-pink-200 px-2.5 py-1 rounded-full">
+                        顧客 #<span id="customerNum">1</span>
+                    </span>
+                    <div class="flex items-center gap-1.5 text-xs font-bold">
+                        <span class="text-slate-500">顧客耐心</span>
+                        <span id="customerTimer" class="text-amber-600 font-mono text-base">60s</span>
+                    </div>
+                </div>
+
+                <!-- 耐心條 -->
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4 border border-slate-200">
+                    <div id="customerTimerBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-300" style="width: 100%;"></div>
+                </div>
+
+                <h2 class="text-base font-bold text-slate-800 mb-2">💬 顧客想要的造型：</h2>
+                <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3 space-y-2.5 text-sm">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-600">髮長</span>
+                        <span id="reqLength" class="font-bold text-slate-800 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">-</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-600">髮色</span>
+                        <span class="flex items-center gap-2 font-bold text-slate-800 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">
+                            <span id="reqColorDot" class="w-3.5 h-3.5 rounded-full border border-black/10"></span>
+                            <span id="reqColorName">-</span>
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-600">捲度</span>
+                        <span id="reqCurl" class="font-bold text-slate-800 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 即時完成度 -->
+            <div class="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3.5">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-emerald-800">目前完成度</span>
+                    <span id="matchPercent" class="text-lg font-black text-emerald-600 font-mono">0%</span>
+                </div>
+                <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-emerald-200">
+                    <div id="matchBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
+                </div>
+                <p id="hintText" class="text-[11px] text-emerald-700 mt-2">使用右側美髮工具幫顧客造型，完成度越高分數越高！</p>
+            </div>
+        </aside>
+
+        <!-- 中間：美髮鏡台與角色預覽 -->
+        <section class="lg:col-span-5 salon-card rounded-2xl p-4 flex flex-col items-center justify-between relative overflow-hidden">
+            <div class="w-full flex items-center justify-between text-xs text-slate-500 mb-1">
+                <span>🪞 美髮鏡台</span>
+                <span id="statusBadge" class="font-bold text-pink-500">造型中</span>
+            </div>
+
+            <!-- SVG 顧客角色畫布 -->
+            <div id="characterStage" class="w-full flex-1 flex items-center justify-center py-2 relative">
+                <!-- 得分浮動提示 -->
+                <div id="floatingScore" class="hidden absolute top-6 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-full bg-emerald-500 text-white font-black text-lg shadow-lg pop-in">
+                    +0 分
+                </div>
+
+                <svg id="customerSvg" viewBox="0 0 260 280" class="w-full max-w-[260px] h-auto drop-shadow-md">
+                    <!-- 鏡子圓弧背景 -->
+                    <circle cx="130" cy="135" r="115" fill="#f8fafc" stroke="#e2e8f0" stroke-width="6"/>
+                    <circle cx="130" cy="135" r="106" fill="none" stroke="#fbcfe8" stroke-width="2" stroke-dasharray="6 6"/>
+
+                    <!-- 後髮層 (依長度與捲度動態變更) -->
+                    <g id="hairBackGroup"></g>
+
+                    <!-- 肩膀與衣服 -->
+                    <path d="M72 238 C72 202, 188 202, 188 238 L195 255 L65 255 Z" fill="#f472b6"/>
+                    <path d="M108 204 L130 228 L152 204 Z" fill="#ffffff"/>
+
+                    <!-- 脖子與頭部 -->
+                    <rect x="116" y="176" width="28" height="32" rx="10" fill="#fde2c7"/>
+                    <ellipse cx="130" cy="132" rx="48" ry="56" fill="#fde2c7"/>
+
+                    <!-- 腮紅 -->
+                    <ellipse cx="102" cy="144" rx="8" ry="4.5" fill="#fca5a5" opacity="0.55"/>
+                    <ellipse cx="158" cy="144" rx="8" ry="4.5" fill="#fca5a5" opacity="0.55"/>
+
+                    <!-- 眼睛 -->
+                    <circle cx="110" cy="132" r="5" fill="#1e293b"/>
+                    <circle cx="150" cy="132" r="5" fill="#1e293b"/>
+                    <circle cx="111.5" cy="130.5" r="1.8" fill="#ffffff"/>
+                    <circle cx="151.5" cy="130.5" r="1.8" fill="#ffffff"/>
+
+                    <!-- 眉毛 -->
+                    <path d="M101 120 Q110 116 119 120" stroke="#475569" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <path d="M141 120 Q150 116 159 120" stroke="#475569" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+                    <!-- 嘴巴 (依完成度改變表情) -->
+                    <path id="mouthPath" d="M118 156 Q130 163 142 156" stroke="#be123c" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+                    <!-- 前髮與瀏海層 -->
+                    <g id="hairFrontGroup"></g>
+                </svg>
+            </div>
+
+            <!-- 完成並交給下一位按鈕 -->
+            <button id="submitBtn" class="primary-btn w-full py-3 rounded-xl text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer">
+                <span>✨ 完成造型並結算分數</span>
+            </button>
+        </section>
+
+        <!-- 右側：美髮工具台 -->
+        <aside class="lg:col-span-3 salon-card rounded-2xl p-4 flex flex-col gap-4">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <span>🧰</span> 美髮工具台
+            </h2>
+
+            <!-- 1. 剪刀 (髮長) -->
+            <div class="space-y-1.5">
+                <div class="text-xs font-bold text-slate-500">✂️ 剪刀 — 調整髮長</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-length="short" class="len-btn tool-btn py-2 px-1 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">短髮</button>
+                    <button data-length="medium" class="len-btn tool-btn py-2 px-1 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">中長</button>
+                    <button data-length="long" class="len-btn tool-btn py-2 px-1 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">長髮</button>
+                </div>
+            </div>
+
+            <!-- 2. 染髮刷 (髮色) -->
+            <div class="space-y-1.5">
+                <div class="text-xs font-bold text-slate-500">🖌️ 染髮刷 — 選擇髮色</div>
+                <div id="colorPalette" class="grid grid-cols-4 gap-2">
+                    <!-- JS 動態生成 -->
+                </div>
+            </div>
+
+            <!-- 3. 電捲棒 / 離子夾 (捲度) -->
+            <div class="space-y-1.5">
+                <div class="text-xs font-bold text-slate-500">🌀 造型夾 — 調整捲度</div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button data-curl="straight" class="curl-btn tool-btn py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">✨ 直髮</button>
+                    <button data-curl="curly" class="curl-btn tool-btn py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 cursor-pointer">🌀 捲髮</button>
+                </div>
+            </div>
+
+            <div class="mt-auto bg-sky-50 border border-sky-100 rounded-xl p-3 text-[11px] text-sky-800 leading-relaxed">
+                <strong>小技巧：</strong>每項符合目標可得高分！在顧客耐心結束前完成，還能額外獲得<strong>速度加分</strong>。
+            </div>
+        </aside>
+    </main>
+
+    <!-- 開始 / 結束 彈窗 -->
+    <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="salon-card bg-white rounded-3xl max-w-md w-full p-7 text-center pop-in space-y-5">
+            <div class="text-5xl">💇‍♀️</div>
+            <div>
+                <h2 id="modalTitle" class="text-2xl sm:text-3xl font-black text-slate-800">綠洲美髮沙龍</h2>
+                <p id="modalSubtitle" class="text-sm text-slate-600 mt-2 leading-relaxed">
+                    限時 <strong>3 分鐘</strong>，每位顧客限時 <strong>60 秒</strong>！<br>
+                    使用剪刀、染髮刷與造型夾，依照需求幫顧客打造完美造型，看看你能獲得多少分！
+                </p>
+            </div>
+
+            <div id="resultStats" class="hidden grid grid-cols-2 gap-3 bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                <div>
+                    <div class="text-xs text-slate-500">最終總分</div>
+                    <div id="finalScore" class="text-2xl font-black text-emerald-600">0</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-500">服務顧客數</div>
+                    <div id="finalCustomers" class="text-2xl font-black text-pink-500">0</div>
+                </div>
+            </div>
+
+            <button id="startBtn" class="primary-btn w-full py-3.5 rounded-2xl text-white font-bold text-lg cursor-pointer">
+                開始營業！
+            </button>
+        </div>
+    </div>
+
+    <!-- AI 教練浮動抽屜 (預設收合於右下角，不擋住遊戲介面) -->
+    <div id="aiCoachWrapper" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+        <div id="aiCoachPanel" class="hidden w-80 max-w-[90vw] bg-white/95 backdrop-blur-md border border-emerald-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-bold">
+                    <span id="coachPanelDot" class="w-2.5 h-2.5 rounded-full bg-slate-300 border border-white/70"></span>
+                    <span>🤖 美髮 AI 教練</span>
+                </div>
+                <button id="closeCoachBtn" class="text-white/90 hover:text-white text-lg font-bold leading-none cursor-pointer">&times;</button>
+            </div>
+            <div id="coachMessages" class="h-52 overflow-y-auto p-3 space-y-2 text-xs bg-slate-50/70">
+                <div class="bg-emerald-50 border border-emerald-100 text-emerald-900 rounded-xl p-2.5">
+                    嗨！我是你的美髮沙龍 AI 教練。不知道怎麼拿高分或配色嗎？可以用文字或語音問我喔！
+                </div>
+            </div>
+            <div class="p-2.5 border-t border-slate-200 bg-white flex items-center gap-1.5">
+                <button id="coachMicBtn" title="語音提問" class="p-2 rounded-xl bg-slate-100 hover:bg-pink-100 text-slate-700 hover:text-pink-600 transition cursor-pointer shrink-0">
+                    🎤
+                </button>
+                <input id="coachInput" type="text" placeholder="輸入問題..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs">
+                <button id="coachSendBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs transition cursor-pointer shrink-0">
+                    送出
+                </button>
+            </div>
+        </div>
+
+        <button id="toggleCoachBtn" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 border border-emerald-300 shadow-lg hover:shadow-xl hover:bg-emerald-50 transition cursor-pointer text-xs font-bold text-slate-800">
+            <span id="coachBtnDot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+            <span>🤖 AI 教練</span>
+        </button>
+    </div>
+
+    <script>
+        const COLORS = [
+            { id: 'black', name: '曜石黑', hex: '#1f2937' },
+            { id: 'brown', name: '焦糖棕', hex: '#78350f' },
+            { id: 'blonde', name: '蜂蜜金', hex: '#eab308' },
+            { id: 'pink', name: '櫻花粉', hex: '#ec4899' },
+            { id: 'blue', name: '霧感藍', hex: '#3b82f6' },
+            { id: 'purple', name: '薰衣紫', hex: '#8b5cf6' },
+            { id: 'green', name: '薄荷綠', hex: '#10b981' },
+            { id: 'red', name: '酒紅', hex: '#be123c' }
+        ];
+
+        const LENGTHS = [
+            { id: 'short', name: '短髮' },
+            { id: 'medium', name: '中長髮' },
+            { id: 'long', name: '長髮' }
+        ];
+
+        const CURLS = [
+            { id: 'straight', name: '直髮' },
+            { id: 'curly', name: '捲髮' }
+        ];
+
+        let gameState = 'menu'; // menu | playing | ended
+        let totalTimeLeft = 180; // 3 分鐘
+        let customerTimeLeft = 60; // 每位顧客 1 分鐘
+        let score = 0;
+        let customerCount = 0;
+        let timerInterval = null;
+
+        let targetStyle = { length: 'medium', color: COLORS[0], curl: 'straight' };
+        let currentStyle = { length: 'medium', color: COLORS[0], curl: 'straight' };
+
+        // UI 元素
+        const totalTimerEl = document.getElementById('totalTimer');
+        const totalScoreEl = document.getElementById('totalScore');
+        const customerNumEl = document.getElementById('customerNum');
+        const customerTimerEl = document.getElementById('customerTimer');
+        const customerTimerBar = document.getElementById('customerTimerBar');
+        const reqLengthEl = document.getElementById('reqLength');
+        const reqColorDotEl = document.getElementById('reqColorDot');
+        const reqColorNameEl = document.getElementById('reqColorName');
+        const reqCurlEl = document.getElementById('reqCurl');
+        const matchPercentEl = document.getElementById('matchPercent');
+        const matchBarEl = document.getElementById('matchBar');
+        const mouthPath = document.getElementById('mouthPath');
+        const hairBackGroup = document.getElementById('hairBackGroup');
+        const hairFrontGroup = document.getElementById('hairFrontGroup');
+        const floatingScore = document.getElementById('floatingScore');
+
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const resultStats = document.getElementById('resultStats');
+        const finalScoreEl = document.getElementById('finalScore');
+        const finalCustomersEl = document.getElementById('finalCustomers');
+        const startBtn = document.getElementById('startBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // 簡易 Web Audio 音效
+        let audioCtx = null;
+        function playBeep(freq = 520, dur = 0.08, type = 'sine') {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        // 建立染髮盤
+        function initColorPalette() {
+            const palette = document.getElementById('colorPalette');
+            palette.innerHTML = COLORS.map(c => `
+                <button data-color="${c.id}" title="${c.name}"
+                    class="color-btn w-full aspect-square rounded-xl border-2 border-white shadow-sm cursor-pointer transition hover:scale-110"
+                    style="background-color: ${c.hex};"></button>
+            `).join('');
+
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (gameState !== 'playing') return;
+                    const found = COLORS.find(c => c.id === btn.dataset.color);
+                    if (found) {
+                        currentStyle.color = found;
+                        playBeep(640, 0.06, 'triangle');
+                        updateCharacterAndMatch();
+                    }
+                });
+            });
+        }
+
+        // 綁定長度與捲度按鈕
+        document.querySelectorAll('.len-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (gameState !== 'playing') return;
+                currentStyle.length = btn.dataset.length;
+                playBeep(760, 0.05, 'square');
+                updateCharacterAndMatch();
+            });
+        });
+
+        document.querySelectorAll('.curl-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (gameState !== 'playing') return;
+                currentStyle.curl = btn.dataset.curl;
+                playBeep(500, 0.09, 'sine');
+                updateCharacterAndMatch();
+            });
+        });
+
+        function randomItem(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function spawnCustomer() {
+            customerCount++;
+            customerTimeLeft = 60;
+
+            targetStyle = {
+                length: randomItem(LENGTHS).id,
+                color: randomItem(COLORS),
+                curl: randomItem(CURLS).id
+            };
+
+            // 初始造型故意與目標不同，讓玩家有事情做
+            do {
+                currentStyle = {
+                    length: randomItem(LENGTHS).id,
+                    color: randomItem(COLORS),
+                    curl: randomItem(CURLS).id
+                };
+            } while (
+                currentStyle.length === targetStyle.length &&
+                currentStyle.color.id === targetStyle.color.id &&
+                currentStyle.curl === targetStyle.curl
+            );
+
+            customerNumEl.textContent = customerCount;
+            reqLengthEl.textContent = LENGTHS.find(l => l.id === targetStyle.length).name;
+            reqColorDotEl.style.backgroundColor = targetStyle.color.hex;
+            reqColorNameEl.textContent = targetStyle.color.name;
+            reqCurlEl.textContent = CURLS.find(c => c.id === targetStyle.curl).name;
+
+            updateTimerUI();
+            updateCharacterAndMatch();
+        }
+
+        function calculateMatch() {
+            let pct = 0;
+            if (currentStyle.length === targetStyle.length) pct += 34;
+            if (currentStyle.color.id === targetStyle.color.id) pct += 33;
+            if (currentStyle.curl === targetStyle.curl) pct += 33;
+            return pct;
+        }
+
+        function updateCharacterAndMatch() {
+            const hex = currentStyle.color.hex;
+            const len = currentStyle.length;
+            const isCurly = currentStyle.curl === 'curly';
+
+            // 繪製後髮
+            let backSvg = '';
+            const bottomY = len === 'short' ? 168 : (len === 'medium' ? 208 : 246);
+            if (!isCurly) {
+                backSvg = `
+                    <path d="M74 125 Q74 68 130 68 Q186 68 186 125 L192 ${bottomY} Q130 ${bottomY + 12} 68 ${bottomY} Z" fill="${hex}"/>
+                `;
+            } else {
+                const curls = [];
+                for (let y = 135; y <= bottomY; y += 22) {
+                    curls.push(`<circle cx="76" cy="${y}" r="16" fill="${hex}"/>`);
+                    curls.push(`<circle cx="184" cy="${y}" r="16" fill="${hex}"/>`);
+                }
+                backSvg = `
+                    <ellipse cx="130" cy="128" rx="58" ry="60" fill="${hex}"/>
+                    <rect x="74" y="128" width="112" height="${bottomY - 128}" rx="20" fill="${hex}"/>
+                    ${curls.join('')}
+                `;
+            }
+            hairBackGroup.innerHTML = backSvg;
+
+            // 繪製前髮瀏海
+            const frontSvg = isCurly
+                ? `<path d="M78 122 Q88 68 130 68 Q172 68 182 122 Q165 98 148 112 Q130 96 112 112 Q95 98 78 122 Z" fill="${hex}"/>`
+                : `<path d="M80 124 Q82 68 130 68 Q178 68 180 124 Q158 104 130 108 Q102 104 80 124 Z" fill="${hex}"/>`;
+            hairFrontGroup.innerHTML = frontSvg;
+
+            // 更新按鈕選取狀態
+            document.querySelectorAll('.len-btn').forEach(b => b.classList.toggle('active', b.dataset.length === len));
+            document.querySelectorAll('.curl-btn').forEach(b => b.classList.toggle('active', b.dataset.curl === currentStyle.curl));
+            document.querySelectorAll('.color-btn').forEach(b => {
+                b.style.outline = b.dataset.color === currentStyle.color.id ? '3px solid #1e293b' : 'none';
+            });
+
+            // 更新完成度與表情
+            const pct = calculateMatch();
+            matchPercentEl.textContent = `${pct}%`;
+            matchBarEl.style.width = `${pct}%`;
+
+            if (pct === 100) {
+                mouthPath.setAttribute('d', 'M116 154 Q130 168 144 154'); // 超開心大笑
+            } else if (pct >= 66) {
+                mouthPath.setAttribute('d', 'M118 156 Q130 163 142 156'); // 微笑
+            } else {
+                mouthPath.setAttribute('d', 'M120 159 L140 159'); // 普通表情
+            }
+        }
+
+        function showFloatingScore(text) {
+            floatingScore.textContent = text;
+            floatingScore.classList.remove('hidden');
+            setTimeout(() => floatingScore.classList.add('hidden'), 900);
+        }
+
+        function finishCurrentCustomer() {
+            if (gameState !== 'playing') return;
+            const pct = calculateMatch();
+            const speedBonus = pct === 100 ? Math.floor(customerTimeLeft * 2) : 0;
+            const earned = pct + speedBonus;
+            score += earned;
+            totalScoreEl.textContent = score;
+
+            playBeep(pct === 100 ? 880 : 520, 0.14, 'triangle');
+            showFloatingScore(`+${earned} 分 (${pct}%)`);
+            spawnCustomer();
+        }
+
+        function updateTimerUI() {
+            const min = String(Math.floor(totalTimeLeft / 60)).padStart(2, '0');
+            const sec = String(totalTimeLeft % 60).padStart(2, '0');
+            totalTimerEl.textContent = `${min}:${sec}`;
+            customerTimerEl.textContent = `${customerTimeLeft}s`;
+            customerTimerBar.style.width = `${(customerTimeLeft / 60) * 100}%`;
+        }
+
+        function endGame() {
+            gameState = 'ended';
+            clearInterval(timerInterval);
+            modalTitle.textContent = '營業結束！';
+            modalSubtitle.textContent = '3 分鐘時間到，以下是今天的沙龍成績單：';
+            resultStats.classList.remove('hidden');
+            finalScoreEl.textContent = score;
+            finalCustomersEl.textContent = Math.max(0, customerCount - 1);
+            startBtn.textContent = '再玩一次';
+            modalOverlay.classList.remove('hidden');
+        }
+
+        function startGame() {
+            gameState = 'playing';
+            totalTimeLeft = 180;
+            score = 0;
+            customerCount = 0;
+            totalScoreEl.textContent = '0';
+            modalOverlay.classList.add('hidden');
+            resultStats.classList.add('hidden');
+
+            spawnCustomer();
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameState !== 'playing') return;
+                totalTimeLeft--;
+                customerTimeLeft--;
+                updateTimerUI();
+
+                if (totalTimeLeft <= 0) {
+                    endGame();
+                } else if (customerTimeLeft <= 0) {
+                    finishCurrentCustomer();
+                }
+            }, 1000);
+        }
+
+        submitBtn.addEventListener('click', finishCurrentCustomer);
+        startBtn.addEventListener('click', startGame);
+
+        initColorPalette();
+
+        // ====== AI 教練系統 (文字 + 語音 + Gemini API) ======
+        (function initAICoach() {
+            const API_KEY = localStorage.getItem('oasis_gemini_api_key') || '';
+            const toggleBtn = document.getElementById('toggleCoachBtn');
+            const closeBtn = document.getElementById('closeCoachBtn');
+            const panel = document.getElementById('aiCoachPanel');
+            const messagesEl = document.getElementById('coachMessages');
+            const inputEl = document.getElementById('coachInput');
+            const sendBtn = document.getElementById('coachSendBtn');
+            const micBtn = document.getElementById('coachMicBtn');
+            const btnDot = document.getElementById('coachBtnDot');
+            const panelDot = document.getElementById('coachPanelDot');
+
+            function setDot(state) {
+                const cls = state === 'ok'
+                    ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.9)]'
+                    : (state === 'err' ? 'bg-red-500' : 'bg-slate-300');
+                btnDot.className = `w-2.5 h-2.5 rounded-full ${cls}`;
+                panelDot.className = `w-2.5 h-2.5 rounded-full ${cls} border border-white/70`;
+            }
+
+            setDot(API_KEY && localStorage.getItem('oasis_gemini_api_status') === 'ok' ? 'ok' : (API_KEY ? 'idle' : 'err'));
+
+            toggleBtn.addEventListener('click', () => panel.classList.toggle('hidden'));
+            closeBtn.addEventListener('click', () => panel.classList.add('hidden'));
+
+            function addMsg(role, text) {
+                const div = document.createElement('div');
+                div.className = role === 'user'
+                    ? 'bg-pink-500 text-white rounded-xl p-2 ml-6 self-end'
+                    : 'bg-white border border-slate-200 text-slate-800 rounded-xl p-2 mr-4';
+                div.textContent = text;
+                messagesEl.appendChild(div);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+
+            function speak(text) {
+                try {
+                    if (!('speechSynthesis' in window)) return;
+                    window.speechSynthesis.cancel();
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = 'zh-TW';
+                    window.speechSynthesis.speak(u);
+                } catch (e) {}
+            }
+
+            async function askGemini(question) {
+                const key = localStorage.getItem('oasis_gemini_api_key') || '';
+                if (!key) {
+                    setDot('err');
+                    addMsg('ai', '尚未設定 Gemini API Key，請先回「遊戲綠洲」首頁右上角點擊齒輪設定喔！');
+                    return;
+                }
+                addMsg('user', question);
+                inputEl.value = '';
+                const sys = `你是「綠洲美髮沙龍」遊戲的 AI 教練，請用繁體中文簡短、親切地回答（約 1~2 句）。目前顧客需求：髮長 ${targetStyle.length}、髮色 ${targetStyle.color.name}、捲度 ${targetStyle.curl}；玩家目前完成度 ${calculateMatch()}%，剩餘總時間 ${totalTimeLeft} 秒。`;
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            systemInstruction: { parts: [{ text: sys }] },
+                            contents: [{ parts: [{ text: question }] }]
+                        })
+                    });
+                    if (!res.ok) throw new Error('API Error');
+                    const data = await res.json();
+                    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '我暫時無法回答，請再試一次。';
+                    setDot('ok');
+                    localStorage.setItem('oasis_gemini_api_status', 'ok');
+                    addMsg('ai', reply);
+                    speak(reply);
+                } catch (e) {
+                    setDot('err');
+                    localStorage.setItem('oasis_gemini_api_status', 'err');
+                    addMsg('ai', '連線失敗，請檢查首頁設定的 API Key 是否正確。');
+                }
+            }
+
+            sendBtn.addEventListener('click', () => {
+                const q = inputEl.value.trim();
+                if (q) askGemini(q);
+            });
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const q = inputEl.value.trim();
+                    if (q) askGemini(q);
+                }
+            });
+
+            // 語音辨識提問
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+                const rec = new SR();
+                rec.lang = 'zh-TW';
+                micBtn.addEventListener('click', () => {
+                    try {
+                        micBtn.classList.add('animate-pulse', 'bg-pink-200');
+                        rec.start();
+                    } catch (e) {}
+                });
+                rec.onresult = (e) => {
+                    const text = e.results?.[0]?.[0]?.transcript;
+                    if (text) askGemini(text);
+                };
+                rec.onend = () => micBtn.classList.remove('animate-pulse', 'bg-pink-200');
+            } else {
+                micBtn.disabled = true;
+                micBtn.title = '此瀏覽器不支援語音辨識';
+            }
+        })();
+    </script>
+</body>
+</html>
