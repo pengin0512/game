@@ -1,4 +1,3 @@
-[code_artifact.html](https://github.com/user-attachments/files/36629971/code_artifact.html)
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -71,6 +70,15 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     已收錄 <strong id="gameCount" class="text-emerald-900">1</strong> 款遊戲
                 </span>
+                <!-- API Key 狀態燈號與齒輪設定按鈕 -->
+                <button id="openSettingsBtn" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-emerald-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition shadow-sm cursor-pointer" title="設定 Gemini API Key">
+                    <span id="headerApiDot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                    <span class="hidden sm:inline">AI 設定</span>
+                    <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </button>
             </div>
         </div>
     </header>
@@ -110,6 +118,40 @@
         <p>© 2026 遊戲綠洲 Game Oasis — Powered by GitHub Pages</p>
     </footer>
 
+    <!-- Gemini API Key 設定彈窗 -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-100 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                    <span>⚙️</span> AI 教練設定 (Gemini API)
+                </h3>
+                <button id="closeSettingsBtn" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                輸入你的 Gemini API Key 後，將會安全儲存在你的瀏覽器中，所有遊戲內的 <strong>AI 教練</strong>（文字與語音對談）都會自動連線使用。
+            </p>
+            <div class="space-y-1.5">
+                <label for="apiKeyInput" class="block text-xs font-bold text-slate-700">Gemini API Key</label>
+                <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-mono">
+            </div>
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs">
+                <span class="font-bold text-slate-600">連線狀態</span>
+                <span id="modalApiStatus" class="flex items-center gap-1.5 font-bold text-slate-500">
+                    <span id="modalApiDot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                    尚未設定
+                </span>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button id="testApiBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+                    測試連線
+                </button>
+                <button id="saveApiBtn" class="flex-1 py-2.5 rounded-xl play-btn text-white font-bold text-sm transition cursor-pointer">
+                    儲存並關閉
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /**
          * 遊戲資料庫
@@ -127,6 +169,18 @@
                 emoji: '🧟‍♂️',
                 gradient: 'from-emerald-100 via-teal-50 to-sky-100',
                 status: 'ready' // ready: 可遊玩, coming_soon: 敬請期待
+            },
+            {
+                id: 'oasis-hair-salon',
+                title: '綠洲美髮沙龍',
+                subtitle: '限時造型設計遊戲',
+                description: '限時 3 分鐘、每位顧客 60 秒！用剪刀、染髮刷與造型夾打造完美髮型拿高分。',
+                href: './salon.html', // 指向根目錄的 salon.html
+                tag: '休閒模擬',
+                tagColor: 'bg-pink-50 text-pink-600 border-pink-200',
+                emoji: '✂️',
+                gradient: 'from-pink-100 via-rose-50 to-amber-50',
+                status: 'ready'
             },
             {
                 id: 'coming-soon-1',
@@ -191,7 +245,96 @@
         }
 
         // 初始化渲染
-        window.addEventListener('DOMContentLoaded', renderGames);
+        window.addEventListener('DOMContentLoaded', () => {
+            renderGames();
+            initApiSettings();
+        });
+
+        function initApiSettings() {
+            const STORAGE_KEY = 'oasis_gemini_api_key';
+            const STATUS_KEY = 'oasis_gemini_api_status';
+            const openBtn = document.getElementById('openSettingsBtn');
+            const closeBtn = document.getElementById('closeSettingsBtn');
+            const modal = document.getElementById('settingsModal');
+            const input = document.getElementById('apiKeyInput');
+            const testBtn = document.getElementById('testApiBtn');
+            const saveBtn = document.getElementById('saveApiBtn');
+            const headerDot = document.getElementById('headerApiDot');
+            const modalDot = document.getElementById('modalApiDot');
+            const modalStatus = document.getElementById('modalApiStatus');
+
+            function updateStatusUI(state, text) {
+                const colorMap = {
+                    ok: 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]',
+                    err: 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]',
+                    testing: 'bg-amber-400 animate-pulse',
+                    idle: 'bg-slate-300'
+                };
+                const cls = colorMap[state] || colorMap.idle;
+                headerDot.className = `w-2.5 h-2.5 rounded-full ${cls}`;
+                modalDot.className = `w-2.5 h-2.5 rounded-full ${cls}`;
+                modalStatus.innerHTML = `<span id="modalApiDot" class="w-2.5 h-2.5 rounded-full ${cls}"></span>${text}`;
+            }
+
+            const savedKey = localStorage.getItem(STORAGE_KEY) || '';
+            const savedStatus = localStorage.getItem(STATUS_KEY) || 'idle';
+            input.value = savedKey;
+            if (savedKey && savedStatus === 'ok') {
+                updateStatusUI('ok', '連線成功');
+            } else if (savedKey) {
+                updateStatusUI('idle', '已儲存（未測試）');
+            } else {
+                updateStatusUI('idle', '尚未設定');
+            }
+
+            openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
+            closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.classList.add('hidden');
+            });
+
+            async function testConnection(key) {
+                if (!key) {
+                    updateStatusUI('err', '請先輸入 API Key');
+                    return false;
+                }
+                updateStatusUI('testing', '連線測試中...');
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: 'ping' }] }] })
+                    });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    localStorage.setItem(STATUS_KEY, 'ok');
+                    updateStatusUI('ok', '連線成功');
+                    return true;
+                } catch (e) {
+                    localStorage.setItem(STATUS_KEY, 'err');
+                    updateStatusUI('err', '連線失敗，請檢查 Key');
+                    return false;
+                }
+            }
+
+            testBtn.addEventListener('click', () => {
+                const key = input.value.trim();
+                localStorage.setItem(STORAGE_KEY, key);
+                testConnection(key);
+            });
+
+            saveBtn.addEventListener('click', async () => {
+                const key = input.value.trim();
+                localStorage.setItem(STORAGE_KEY, key);
+                if (key) {
+                    const ok = await testConnection(key);
+                    if (ok) modal.classList.add('hidden');
+                } else {
+                    localStorage.removeItem(STATUS_KEY);
+                    updateStatusUI('idle', '尚未設定');
+                    modal.classList.add('hidden');
+                }
+            });
+        }
     </script>
 </body>
 </html>
