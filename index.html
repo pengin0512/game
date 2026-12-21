@@ -1,0 +1,197 @@
+[code_artifact.html](https://github.com/user-attachments/files/36629971/code_artifact.html)
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>遊戲綠洲 | Game Oasis</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f9f5;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(167, 243, 208, 0.45) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(186, 230, 253, 0.45) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(209, 250, 229, 0.5) 0px, transparent 50%);
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(16, 185, 129, 0.18);
+            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08);
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 18px 36px -12px rgba(16, 185, 129, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        .play-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .play-btn:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+    </style>
+</head>
+<body class="flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- 頂部導覽列 -->
+    <header class="w-full border-b border-emerald-200/70 bg-white/75 backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
+            <a href="./index.html" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-md shadow-emerald-200 group-hover:scale-105 transition-transform">
+                    <!-- 綠洲圖示 (SVG) -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wide text-slate-800 leading-none">遊戲綠洲</h1>
+                    <p class="text-[11px] font-semibold tracking-[0.2em] text-emerald-600 uppercase mt-1">Game Oasis</p>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <span class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-50 border border-emerald-200 text-emerald-700">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    已收錄 <strong id="gameCount" class="text-emerald-900">1</strong> 款遊戲
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-5 py-12 sm:py-16">
+        <!-- 歡迎橫幅 -->
+        <section class="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-white/80 border border-emerald-200 text-emerald-700 text-xs font-bold tracking-widest uppercase mb-4 shadow-sm">
+                Web Arcade Collection
+            </div>
+            <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight mb-4">
+                歡迎來到 <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-600">遊戲綠洲</span>
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                免安裝、開啟即玩的網頁遊戲合集。未來所有新製作的遊戲都會陸續進駐這座綠洲！
+            </p>
+        </section>
+
+        <!-- 遊戲列表網格 (由 JS 動態生成，方便日後擴充) -->
+        <section>
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span>
+                    全部遊戲
+                </h3>
+            </div>
+
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 遊戲卡片會自動插入於此 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="w-full border-t border-emerald-200/60 bg-white/40 py-6 text-center text-xs text-slate-500">
+        <p>© 2026 遊戲綠洲 Game Oasis — Powered by GitHub Pages</p>
+    </footer>
+
+    <script>
+        /**
+         * 遊戲資料庫
+         * 日後新增遊戲時，只要在這個陣列加上一筆新的物件，首頁就會自動出現對應的遊戲卡片！
+         */
+        const GAMES = [
+            {
+                id: 'forest-zombie-3d',
+                title: '迷霧森林 FPS',
+                subtitle: '3D 第一人稱殭屍射擊',
+                description: '拿起手電筒與手槍，在深夜森林中突破三個漸進式關卡，擊退逼近的活屍潮！',
+                href: './3d.html', // 指向根目錄的 3d.html
+                tag: '3D FPS',
+                tagColor: 'bg-red-50 text-red-600 border-red-200',
+                emoji: '🧟‍♂️',
+                gradient: 'from-emerald-100 via-teal-50 to-sky-100',
+                status: 'ready' // ready: 可遊玩, coming_soon: 敬請期待
+            },
+            {
+                id: 'coming-soon-1',
+                title: '下一款遊戲開發中',
+                subtitle: '敬請期待',
+                description: '新的網頁遊戲正在籌備中，完成後將自動連結至此綠洲。',
+                href: '#',
+                tag: '即將推出',
+                tagColor: 'bg-slate-100 text-slate-500 border-slate-200',
+                emoji: '🎮',
+                gradient: 'from-slate-100 via-slate-50 to-slate-200/70',
+                status: 'coming_soon'
+            }
+        ];
+
+        function renderGames() {
+            const grid = document.getElementById('gamesGrid');
+            const countEl = document.getElementById('gameCount');
+
+            const readyGamesCount = GAMES.filter(g => g.status === 'ready').length;
+            countEl.textContent = readyGamesCount;
+
+            grid.innerHTML = GAMES.map(game => {
+                const isReady = game.status === 'ready';
+                return `
+                    <article class="glass-card rounded-2xl overflow-hidden flex flex-col ${isReady ? '' : 'opacity-75'}">
+                        <!-- 遊戲封面視覺 -->
+                        <div class="h-44 bg-gradient-to-br ${game.gradient} relative flex items-center justify-center border-b border-slate-200/60 overflow-hidden">
+                            <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(circle at 2px 2px, rgba(16,185,129,0.25) 1px, transparent 0); background-size: 20px 20px;"></div>
+                            <span class="text-6xl select-none drop-shadow-md ${isReady ? 'hover:scale-110 transition-transform duration-300' : 'grayscale opacity-70'}">${game.emoji}</span>
+                            <span class="absolute top-3.5 right-3.5 text-[11px] font-bold px-2.5 py-1 rounded-full border shadow-sm ${game.tagColor}">
+                                ${game.tag}
+                            </span>
+                        </div>
+
+                        <!-- 遊戲資訊 -->
+                        <div class="p-5 flex-1 flex flex-col">
+                            <div class="mb-2">
+                                <h4 class="text-xl font-bold text-slate-800">${game.title}</h4>
+                                <p class="text-xs font-semibold text-emerald-600 mt-0.5">${game.subtitle}</p>
+                            </div>
+                            <p class="text-sm text-slate-600 leading-relaxed mb-6 flex-1">
+                                ${game.description}
+                            </p>
+
+                            ${isReady ? `
+                                <a href="${game.href}" class="play-btn w-full py-3 rounded-xl text-center text-white font-bold text-sm flex items-center justify-center gap-2">
+                                    <span>開始遊玩</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </a>
+                            ` : `
+                                <button disabled class="w-full py-3 rounded-xl text-center text-slate-400 font-bold text-sm bg-slate-100 border border-slate-200 cursor-not-allowed">
+                                    即將開放
+                                </button>
+                            `}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // 初始化渲染
+        window.addEventListener('DOMContentLoaded', renderGames);
+    </script>
+</body>
+</html>
