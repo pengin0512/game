@@ -1,4 +1,7 @@
-<!DOCTYPE html>
+
+border: 1px solid rgba(110, 145, 118, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
+        }<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -28,9 +31,6 @@
         .hud-panel {
             background: rgba(10, 18, 12, 0.78);
             backdrop-filter: blur(6px);
-            border: 1px solid rgba(110, 145, 118, 0.35);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65);
-        }
 
         .game-btn {
             background: linear-gradient(135deg, #2d5a3c 0%, #1a3824 100%);
@@ -146,6 +146,38 @@
                 開始第一人稱生存
             </button>
         </div>
+    </div>
+
+    <!-- AI 教練浮動抽屜 (預設收合於右下角，不擋住 FPS 準星與畫面) -->
+    <div id="aiCoachWrapper" class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+        <div id="aiCoachPanel" class="hidden w-80 max-w-[90vw] hud-panel rounded-2xl overflow-hidden flex flex-col">
+            <div class="bg-emerald-900/90 border-b border-emerald-500/30 text-white px-4 py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-sm font-bold">
+                    <span id="coachPanelDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                    <span>🤖 戰術 AI 教練</span>
+                </div>
+                <button id="closeCoachBtn" class="text-white/80 hover:text-white text-lg font-bold leading-none cursor-pointer">&times;</button>
+            </div>
+            <div id="coachMessages" class="h-48 overflow-y-auto p-3 space-y-2 text-xs">
+                <div class="bg-emerald-950/70 border border-emerald-500/30 text-emerald-100 rounded-xl p-2.5">
+                    我是你的 3D 生存戰術教練！在暫停時按 ESC 即可用文字或語音詢問我過關技巧。
+                </div>
+            </div>
+            <div class="p-2.5 border-t border-white/10 flex items-center gap-1.5">
+                <button id="coachMicBtn" title="語音提問" class="p-2 rounded-xl bg-white/10 hover:bg-emerald-600 text-white transition cursor-pointer shrink-0">
+                    🎤
+                </button>
+                <input id="coachInput" type="text" placeholder="詢問戰術建議..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-black/50 border border-white/20 text-white text-xs outline-none focus:border-emerald-400">
+                <button id="coachSendBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition cursor-pointer shrink-0">
+                    送出
+                </button>
+            </div>
+        </div>
+
+        <button id="toggleCoachBtn" class="hud-panel flex items-center gap-2 px-4 py-2 rounded-full hover:border-emerald-400 transition cursor-pointer text-xs font-bold text-white">
+            <span id="coachBtnDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+            <span>🤖 AI 教練</span>
+        </button>
     </div>
 
     <script>
@@ -664,6 +696,124 @@
 
             buildForest();
             requestAnimationFrame(animate);
+
+            // ====== 戰術 AI 教練系統 ======
+            (function initFPSCoach() {
+                const toggleBtn = document.getElementById('toggleCoachBtn');
+                const closeBtn = document.getElementById('closeCoachBtn');
+                const panel = document.getElementById('aiCoachPanel');
+                const messagesEl = document.getElementById('coachMessages');
+                const inputEl = document.getElementById('coachInput');
+                const sendBtn = document.getElementById('coachSendBtn');
+                const micBtn = document.getElementById('coachMicBtn');
+                const btnDot = document.getElementById('coachBtnDot');
+                const panelDot = document.getElementById('coachPanelDot');
+
+                function setDot(state) {
+                    const cls = state === 'ok'
+                        ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
+                        : (state === 'err' ? 'bg-red-500' : 'bg-slate-400');
+                    btnDot.className = `w-2.5 h-2.5 rounded-full ${cls}`;
+                    panelDot.className = `w-2.5 h-2.5 rounded-full ${cls}`;
+                }
+
+                const initKey = localStorage.getItem('oasis_gemini_api_key') || '';
+                setDot(initKey && localStorage.getItem('oasis_gemini_api_status') === 'ok' ? 'ok' : (initKey ? 'idle' : 'err'));
+
+                toggleBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    panel.classList.toggle('hidden');
+                });
+                closeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    panel.classList.add('hidden');
+                });
+                panel.addEventListener('mousedown', (e) => e.stopPropagation());
+
+                function addMsg(role, text) {
+                    const div = document.createElement('div');
+                    div.className = role === 'user'
+                        ? 'bg-emerald-600 text-white rounded-xl p-2 ml-6'
+                        : 'bg-black/50 border border-white/15 text-slate-100 rounded-xl p-2 mr-4';
+                    div.textContent = text;
+                    messagesEl.appendChild(div);
+                    messagesEl.scrollTop = messagesEl.scrollHeight;
+                }
+
+                function speak(text) {
+                    try {
+                        if (!('speechSynthesis' in window)) return;
+                        window.speechSynthesis.cancel();
+                        const u = new SpeechSynthesisUtterance(text);
+                        u.lang = 'zh-TW';
+                        window.speechSynthesis.speak(u);
+                    } catch (e) {}
+                }
+
+                async function askGemini(question) {
+                    const key = localStorage.getItem('oasis_gemini_api_key') || '';
+                    if (!key) {
+                        setDot('err');
+                        addMsg('ai', '請先回「遊戲綠洲」首頁右上角齒輪設定 Gemini API Key！');
+                        return;
+                    }
+                    addMsg('user', question);
+                    inputEl.value = '';
+                    const sys = `你是 3D 森林殭屍射擊遊戲的戰術 AI 教練，請用繁體中文簡短回答（1~2 句）。玩家目前在第 ${currentLevelIdx + 1} 關，生命 ${Math.ceil(player.hp)}，子彈 ${player.ammo}/12，擊殺 ${totalKills}。`;
+                    try {
+                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                systemInstruction: { parts: [{ text: sys }] },
+                                contents: [{ parts: [{ text: question }] }]
+                            })
+                        });
+                        if (!res.ok) throw new Error('API Error');
+                        const data = await res.json();
+                        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '請再試一次。';
+                        setDot('ok');
+                        localStorage.setItem('oasis_gemini_api_status', 'ok');
+                        addMsg('ai', reply);
+                        speak(reply);
+                    } catch (e) {
+                        setDot('err');
+                        localStorage.setItem('oasis_gemini_api_status', 'err');
+                        addMsg('ai', '連線失敗，請檢查首頁的 API Key。');
+                    }
+                }
+
+                sendBtn.addEventListener('click', () => {
+                    const q = inputEl.value.trim();
+                    if (q) askGemini(q);
+                });
+                inputEl.addEventListener('keydown', (e) => {
+                    e.stopPropagation();
+                    if (e.key === 'Enter') {
+                        const q = inputEl.value.trim();
+                        if (q) askGemini(q);
+                    }
+                });
+
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SR) {
+                    const rec = new SR();
+                    rec.lang = 'zh-TW';
+                    micBtn.addEventListener('click', () => {
+                        try {
+                            micBtn.classList.add('animate-pulse', 'bg-emerald-600');
+                            rec.start();
+                        } catch (e) {}
+                    });
+                    rec.onresult = (e) => {
+                        const text = e.results?.[0]?.[0]?.transcript;
+                        if (text) askGemini(text);
+                    };
+                    rec.onend = () => micBtn.classList.remove('animate-pulse', 'bg-emerald-600');
+                } else {
+                    micBtn.disabled = true;
+                }
+            })();
         }
     </script>
 </body>
